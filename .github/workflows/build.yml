@@ -1,22 +1,39 @@
 name: Build CZ Liquid Lib
-on: [push, workflow_dispatch]
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 17
+          java-version: '17'
+          distribution: 'temurin'
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+
+      - name: Accept licenses + install NDK/CMake
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
       - name: Build native lib
-        run: ./gradlew :app:externalNativeBuildDebug
+        run: ./gradlew :app:externalNativeBuildDebug --stacktrace
+
       - name: Upload .so
         uses: actions/upload-artifact@v4
         with:
-          name: libczliquid
-          path: app/build/intermediates/cmake/**/lib*.so
+          name: cz-liquid-libs
+          path: app/build/intermediates/cmake/**/*.so
+          if-no-files-found: error
