@@ -30,6 +30,12 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
 )
 
 target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE
+    -w
+    -Wno-pragma-once-outside-header
+    -Wno-format
+    -Wno-format-truncation
+    -Wno-macro-redefined
+    -Wno-shift-count-overflow
     $<$<CONFIG:Release>:-O3 -ffast-math -funroll-loops -fvisibility=hidden -fvisibility-inlines-hidden>
 )
 
